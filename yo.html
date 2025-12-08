@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>File → PDF Converter</title>
+
+<style>
+    body {
+        background: #0b1320;
+        color: #fff;
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        padding-top: 40px;
+    }
+    .box {
+        width: 520px;
+        padding: 25px;
+        background: #101a30;
+        border-radius: 12px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.4);
+    }
+    .upload {
+        border: 2px dashed #5d738c;
+        padding: 40px;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+    }
+    button {
+        width: 100%;
+        margin-top: 20px;
+        padding: 15px;
+        background: #2ecc71;
+        font-size: 18px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+    }
+</style>
+
+</head>
+
+<body>
+<div class="box">
+    <h2>File → PDF Converter</h2>
+    <p>Upload a file and convert it to PDF using:</p>
+    <code>/convert</code>
+
+    <div class="upload" onclick="document.getElementById('file').click();">
+        <p>Click to choose a file</p>
+        <small>All file formats supported</small>
+    </div>
+
+    <input type="file" id="file" style="display:none">
+    <p id="selected">Selected: none</p>
+
+    <button onclick="convertFile()">Convert to PDF</button>
+
+    <p id="status" style="color:red;margin-top:10px;"></p>
+</div>
+
+<script>
+document.getElementById("file").addEventListener("change", function() {
+    document.getElementById("selected").innerText = "Selected: " + this.files[0].name;
+});
+
+async function convertFile() {
+    const fileInput = document.getElementById("file");
+    const status = document.getElementById("status");
+
+    if (!fileInput.files.length) {
+        alert("Please select a file.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", fileInput.files[0]);
+
+    status.innerText = "Converting...";
+
+    try {
+        const response = await fetch("https://pdf-isc8.onrender.com/convert", {
+            method: "POST",
+            body: formData,
+            mode: "cors"
+        });
+
+        if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileInput.files[0].name.replace(/\.[^/.]+$/, "") + ".pdf";
+        a.click();
+
+        status.style.color = "lightgreen";
+        status.innerText = "Success!";
+    }
+    catch (err) {
+        status.style.color = "red";
+        status.innerText = "Failed: " + err;
+    }
+}
+</script>
+
+</body>
+</html>
