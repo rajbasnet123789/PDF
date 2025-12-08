@@ -1,17 +1,22 @@
 FROM python:3.10-slim
 
-# Install pandoc + LaTeX (for pypandoc PDF output)
+# Install LibreOffice + fonts + xvfb
 RUN apt-get update && apt-get install -y \
-    pandoc \
-    texlive \
-    texlive-latex-extra \
+    libreoffice \
+    libreoffice-writer \
+    libreoffice-calc \
+    libreoffice-impress \
+    xvfb \
+    ghostscript \
+    && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY . /app
 
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-EXPOSE 8000
+COPY . .
 
+# Run FastAPI with uvicorn
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
